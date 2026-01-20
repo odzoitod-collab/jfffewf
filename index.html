@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OneNight — Отзывы клиентов</title>
+    <style>
+        :root {
+            --bg-black: #000000;
+            --bg-dark: #1a1a1a;
+            --bg-card: #2d2d2d;
+            --accent-red: #dc2626;
+            --accent-coral: #ff6b6b;
+            --text-white: #ffffff;
+            --text-gray: #9ca3af;
+            --star-gold: #fbbf24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--text-white);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* --- Header --- */
+        .header {
+            background: linear-gradient(135deg, #000000, #dc2626, #ff6b6b);
+            padding: 30px 20px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(220, 38, 38, 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .stats-summary {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 15px;
+            border-radius: 30px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* --- Button --- */
+        .add-review-btn {
+            background: linear-gradient(135deg, var(--accent-red), var(--accent-coral));
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 25px;
+            transition: transform 0.2s, opacity 0.2s;
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3);
+        }
+
+        .add-review-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* --- Form --- */
+        .review-form {
+            background: var(--bg-card);
+            border: 1px solid #404040;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .review-form h3 {
+            margin-bottom: 15px;
+            color: var(--accent-coral);
+        }
+
+        .review-form input, .review-form textarea {
+            width: 100%;
+            background: #1a1a1a;
+            border: 1px solid #444;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        .review-form input:focus {
+            border-color: var(--accent-red);
+        }
+
+        .stars-input {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 5px;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .star-input-item {
+            color: #444;
+            transition: color 0.2s;
+        }
+
+        .star-input-item.active {
+            color: var(--star-gold);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .submit-btn {
+            background: var(--accent-red);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            flex: 2;
+        }
+
+        .cancel-btn {
+            background: transparent;
+            color: var(--text-gray);
+            border: 1px solid #444;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        /* --- Review Cards --- */
+        .review-card {
+            background: var(--bg-card);
+            border: 1px solid #404040;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.5s ease-out backwards;
+        }
+
+        .review-card:hover {
+            border-color: var(--accent-red);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            font-size: 24px;
+            background: #1a1a1a;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .username {
+            font-weight: 600;
+        }
+
+        .date-text {
+            color: var(--text-gray);
+            font-size: 12px;
+        }
+
+        .stars {
+            color: var(--star-gold);
+            letter-spacing: 2px;
+        }
+
+        .review-text {
+            font-size: 15px;
+            color: #e5e7eb;
+        }
+
+        /* --- Animations --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Mobile --- */
+        @media (max-width: 600px) {
+            .container { padding: 10px; }
+            .header h1 { font-size: 22px; }
+            .review-card { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header class="header">
+        <div class="header-top">
+            <h1>🔴 OneNight Reviews</h1>
+            <div id="statsSummary" class="stats-summary">
+                </div>
+        </div>
+    </header>
+
+    <button class="add-review-btn" onclick="toggleForm()">
+        ➕ Оставить отзыв
+    </button>
+
+    <div id="reviewForm" class="review-form">
+        <h3>Ваше мнение важно</h3>
+        <input type="text" id="reviewName" placeholder="Как вас зовут?">
+        <div class="stars-input" id="starRating">
+            <span class="star-input-item" data-val="1">★</span>
+            <span class="star-input-item" data-val="2">★</span>
+            <span class="star-input-item" data-val="3">★</span>
+            <span class="star-input-item" data-val="4">★</span>
+            <span class="star-input-item" data-val="5">★</span>
+        </div>
+        <textarea id="reviewText" rows="4" placeholder="Напишите пару слов о сервисе..."></textarea>
+        <div class="form-actions">
+            <button class="submit-btn" onclick="submitReview()">Отправить</button>
+            <button class="cancel-btn" onclick="toggleForm()">Отмена</button>
+        </div>
+    </div>
+
+    <div id="reviewsList">
+        </div>
+</div>
+
+<script>
+    const STORAGE_KEY = 'onenight_user_reviews';
+    let currentRating = 5;
+
+    // Базовые фейковые данные
+    const names = ["Алексей М.", "Дмитрий К.", "Михаил С.", "Андрей П.", "Сергей В.", "Игорь Л.", "Максим Ж.", "Артем Б.", "Денис Ш.", "Павел Г."];
+    const avatars = ["👤", "🙋‍♂️", "👨", "🧑", "👱‍♂️", "👨‍💼", "🧔"];
+    const texts = [
+        "Отличный сервис! Все прошло на высшем уровне. Девушка соответствовала фото, очень приятная в общении.",
+        "Пользуюсь уже не первый раз. Качество услуг всегда на высоте. Быстрое оформление заказа через бота.",
+        "Рекомендую всем! Качество превзошло ожидания. Очень вежливый персонал.",
+        "Все супер, оператор ответил быстро, подобрали вариант за 5 минут. Девушка топ!",
+        "Хороший выбор, адекватные цены. Единственный минус — пришлось подождать 10 минут ответа.",
+        "Лучший сервис в городе. Конфиденциальность на уровне. Спасибо команде OneNight.",
+        "Был приятно удивлен пунктуальностью. Фото 100% реальные. Буду обращаться еще!",
+        "Шикарный вечер, спасибо большое. Все очень профессионально.",
+        "Сервис работает как часы. Никаких нареканий, всё четко по прайсу и времени.",
+        "Топ за свои деньги. Модели очень ухоженные и общительные."
+    ];
+
+    // Генерация 30 фейковых отзывов
+    function generateInitialReviews() {
+        const initial = [];
+        for (let i = 0; i < 30; i++) {
+            const date = new Date();
+            date.setDate(date.getDate() - (i + 1)); // Разные даты
+            initial.push({
+                id: Date.now() - (i * 100000),
+                name: names[i % names.length],
+                rating: Math.random() > 0.2 ? 5 : 4,
+                text: texts[i % texts.length],
+                date: date.toISOString(),
+                avatar: avatars[i % avatars.length]
+            });
+        }
+        return initial;
+    }
+
+    let reviews = [];
+
+    // Инициализация данных
+    function init() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            reviews = JSON.parse(saved);
+        } else {
+            reviews = generateInitialReviews();
+        }
+        renderStats();
+        renderReviews();
+        setupStarRating();
+    }
+
+    function renderReviews() {
+        const list = document.getElementById('reviewsList');
+        list.innerHTML = '';
+        
+        // Сортировка: новые сверху
+        const sorted = [...reviews].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        sorted.forEach((rev, index) => {
+            const card = document.createElement('div');
+            card.className = 'review-card';
+            card.style.animationDelay = `${index * 0.05}s`;
+            
+            card.innerHTML = `
+                <div class="card-header">
+                    <div class="user-info">
+                        <div class="avatar">${rev.avatar}</div>
+                        <div>
+                            <div class="username">${rev.name}</div>
+                            <div class="date-text">${formatRelativeDate(rev.date)}</div>
+                        </div>
+                    </div>
+                    <div class="stars">${'★'.repeat(rev.rating)}${'☆'.repeat(5 - rev.rating)}</div>
+                </div>
+                <div class="review-text">${rev.text}</div>
+            `;
+            list.appendChild(card);
+        });
+    }
+
+    function renderStats() {
+        const total = reviews.length;
+        const avg = (reviews.reduce((s, r) => s + r.rating, 0) / total).toFixed(1);
+        document.getElementById('statsSummary').innerHTML = `⭐ ${avg} <span style="font-weight:normal; font-size: 14px; color: #eee; margin-left: 5px;">(${total} отзывов)</span>`;
+    }
+
+    function formatRelativeDate(dateStr) {
+        const diff = Math.floor((new Date() - new Date(dateStr)) / 1000);
+        if (diff < 3600) return 'Только что';
+        if (diff < 86400) return `${Math.floor(diff/3600)} ч. назад`;
+        if (diff < 604800) return `${Math.floor(diff/86400)} дн. назад`;
+        return new Date(dateStr).toLocaleDateString('ru-RU');
+    }
+
+    // Логика формы
+    function toggleForm() {
+        const form = document.getElementById('reviewForm');
+        form.style.display = (form.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function setupStarRating() {
+        const stars = document.querySelectorAll('.star-input-item');
+        stars.forEach(star => {
+            star.addEventListener('click', () => {
+                currentRating = parseInt(star.dataset.val);
+                stars.forEach(s => {
+                    s.classList.toggle('active', s.dataset.val <= currentRating);
+                });
+            });
+        });
+        // По умолчанию 5
+        stars.forEach(s => s.classList.add('active'));
+    }
+
+    function submitReview() {
+        const name = document.getElementById('reviewName').value.trim() || "Аноним";
+        const text = document.getElementById('reviewText').value.trim();
+
+        if (!text) {
+            alert("Пожалуйста, напишите текст отзыва");
+            return;
+        }
+
+        const newRev = {
+            id: Date.now(),
+            name: name,
+            rating: currentRating,
+            text: text,
+            date: new Date().toISOString(),
+            avatar: avatars[Math.floor(Math.random() * avatars.length)]
+        };
+
+        reviews.unshift(newRev);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews));
+        
+        renderStats();
+        renderReviews();
+        toggleForm();
+        
+        // Сброс формы
+        document.getElementById('reviewName').value = '';
+        document.getElementById('reviewText').value = '';
+    }
+
+    // Запуск
+    init();
+</script>
+
+</body>
+</html>
